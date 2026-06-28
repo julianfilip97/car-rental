@@ -16,7 +16,16 @@ class Car:
         self.is_rented = False # False by default
 
     def __repr__(self):
-        return f'{self.make} {self.model} [{self.registration}] | {self.day_price} | {"Taken" if self.is_rented else "Available"}'
+        return f'{self.make} {self.model} [{self.registration}] | {self.day_price} zł/day | {"Taken" if self.is_rented else "Available"}'
+    
+    def to_dict(self):
+        return {
+            "registration": self.registration,
+            "make": self.make,
+            "model": self.model,
+            "day_price": self.day_price,
+            "is_rented": self.is_rented
+        }
     
 class RentalCompany:
     def __init__(self, name):
@@ -75,15 +84,15 @@ class RentalCompany:
 
 
 # Test data
-company = RentalCompany("Fast Cars")
+# company = RentalCompany("Fast Cars")
 
-car1 = Car("WA 12345", "Toyota", "Yaris", 150)
-car2 = Car("GD 67890", "BMW", "X5", 400)
+# car1 = Car("WA 12345", "Toyota", "Yaris", 150)
+# car2 = Car("GD 67890", "BMW", "X5", 400)
 
-company.add_car(car1)
-company.add_car(car2)
+# company.add_car(car1)
+# company.add_car(car2)
 
-company.show_available()
-company.rent_car("WA 12345")
-company.show_available()
-company.generate_report()
+# company.show_available()
+# company.rent_car("WA 12345")
+# company.show_available()
+# company.generate_report()
