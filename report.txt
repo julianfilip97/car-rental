@@ -1,0 +1,3 @@
+=== Fast Cars - Fleet Report ===
+Toyota Yaris [WA 12345] | 150 | Taken
+BMW X5 [GD 67890] | 400 | Available
