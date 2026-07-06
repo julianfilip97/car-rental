@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, render_template
 from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
@@ -31,6 +31,11 @@ class Car(db.Model):
 # Tworzenie bazy danych i przykładowych danych
 with app.app_context():
     db.create_all()
+
+@app.route("/")
+def home():
+    all_cars = Car.query.all()
+    return render_template("index.html", cars=all_cars)
 
 @app.route("/cars")
 def cars():

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Rental</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <h1 class="text-3xl font-bold text-center text-blue-600">
+        🚗 Car Rental System
+    </h1>
+    <div class="max-w-4xl mx-auto grid grid-cols-1 gap-4">
+        {% for car in cars %}
+        <div class="bg-white rounded-lg shadow p-6 flex justify-between items-center">
+            <div>
+                <h2 class="text-xl font-semibold">{{ car.make }} {{ car.model }}</h2>
+                <p class="text-gray-500">{{ car.registration }}</p>
+                <p class="text-blue-600 font-bold">{{ car.day_price }} zł/day</p>
+            </div>
+            <span class="px-4 py-2 rounded-full text-white font-semibold
+                {% if car.is_rented %}bg-red-500{% else %}bg-green-500{% endif %}">
+                {% if car.is_rented %}Rented{% else %}Available{% endif %}
+            </span>
+            {% if not car.is_rented %}
+            <button
+                onclick="rentCar('{{ car.registration }}')"
+                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                Rent
+            </button>
+            {% endif %}
+            {% if car.is_rented %}
+            <button
+                onclick="returnCar('{{ car.registration }}')"
+                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                Return
+            </button>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    <script>
+        async function rentCar(registration) {
+            const response = await fetch(`/cars/rent/${registration}`, {
+                method: "POST"
+            });
+            const data = await response.json();
+            alert(data.message);
+            location.reload();
+        }
+        async function returnCar(registration) {
+            const response = await fetch(`/cars/return/${registration}`, {
+                method: "POST"
+            });
+            const data = await response.json();
+            alert(data.message);
+            location.reload();
+        }
+    </script>
+</body>
+</html>
