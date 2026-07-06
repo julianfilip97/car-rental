@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from main import RentalCompany, Car
 
 app = Flask(__name__)
@@ -35,6 +35,24 @@ def return_car(registration):
         return jsonify({"message": f"Car {registration} returned successfully"})
     except Exception as e:
         return jsonify({"error": str(e)}), 400
+    
+@app.route("/cars", methods=["POST"])
+def add_car():
+    data = request.get_json()
+
+    required_fields = ["registration", "make", "model", "day_price"]
+    for field in required_fields:
+        if field not in data:
+            return jsonify({"error": f"Missing field: {field}"}), 400
+
+    car = Car(
+        registration=data["registration"],
+        make=data["make"],
+        model=data["model"],
+        day_price=data["day_price"],
+    )
+    company.add_car(car)
+    return jsonify({"message": f"Car {car.registration} added succesfully"}), 201
 
 if __name__ == '__main__':
     app.run(debug=True)
