@@ -10,6 +10,30 @@
     <h1 class="text-3xl font-bold text-center text-blue-600">
         🚗 Car Rental System
     </h1>
+    <div class="max-w-4xl mx-auto mb-6 flex justify-end">
+        <button
+            onclick="toggleForm()"
+            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+            + Add Car
+        </button>
+    </div>
+    <div id="add-car-form" class="hidden max-w-4xl mx-auto bg-white rounded-lg shadow p-6 mb-6">
+        <h2 class="text-xl font-semibold mb-4">Add New Car</h2>
+        <div class="grid grid-cols-2 gap-4">
+            <input id="registration" type="text" placeholder="Registration" 
+                class="border rounded-lg p-2">
+            <input id="make" type="text" placeholder="Make" 
+                class="border rounded-lg p-2">
+            <input id="model" type="text" placeholder="Model" 
+                class="border rounded-lg p-2">
+            <input id="day_price" type="number" placeholder="Price per day" 
+                class="border rounded-lg p-2">
+        </div>
+        <button onclick="addCar()"
+            class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            Save
+        </button>
+    </div>
     <div class="max-w-4xl mx-auto grid grid-cols-1 gap-4">
         {% for car in cars %}
         <div class="bg-white rounded-lg shadow p-6 flex justify-between items-center">
@@ -54,6 +78,27 @@
             });
             const data = await response.json();
             alert(data.message);
+            location.reload();
+        }
+        function toggleForm() {
+            const form = document.getElementById("add-car-form");
+            form.classList.toggle("hidden");
+        }
+
+        async function addCar() {
+            const data = {
+                registration: document.getElementById("registration").value,
+                make: document.getElementById("make").value,
+                model: document.getElementById("model").value,
+                day_price: document.getElementById("day_price").value
+            };
+            const response = await fetch("/cars", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            alert(result.message || result.error);
             location.reload();
         }
     </script>
