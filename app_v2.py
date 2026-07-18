@@ -1,13 +1,30 @@
-from flask import Flask, jsonify, request, render_template
+from flask import Flask, jsonify, request, render_template, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
+app.config["SECRET_KEY"] = "tajny-klucz-zmien-mnie"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///car_rental.db"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 # Konfiguracja bazy danych SQLite
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///car_rental.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
+
+login_manager = LoginManager(app)
+login_manager.login_view = "login"
+
+class User(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password = db.Column(db.String(200), nullable=False)
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
 
 # Model bazy danych
 class Car(db.Model):
@@ -84,6 +101,34 @@ def return_car(registration):
         car.is_rented = False
         db.session.commit()
         return jsonify({"message": f"Car {registration} was successfully returned"}), 200
+    
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        data = request.get_json(force=True)
+        hashed_password = generate_password_hash(data["password"])
+        user = User(username=data["username"], password=hashed_password)
+        db.session.add(user)
+        db.session.commit()
+        return jsonify({"message": "User registered successfully"}), 201
+    return render_template("register.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        data = request.get_json(force=True)
+        user = User.query.filter_by(username=data["username"]).first()
+        if user and check_password_hash(user.password, data["password"]):
+            login_user(user)
+            return jsonify({"message": "Logged in successfully"})
+        return jsonify({"message": "Invalid username or password"}), 401
+    return render_template("login.html")
+
+@app.route("/logout")
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for("home"))
 
 if __name__ == "__main__":
     app.run(debug=True)
