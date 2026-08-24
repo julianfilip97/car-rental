@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rental History</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-blue-600">📋 Rental History</h1>
+            <a href="/" class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600">
+                Back
+            </a>
+        </div>
+
+        {% if rentals %}
+        <table class="w-full bg-white rounded-lg shadow">
+            <thead>
+                <tr class="bg-blue-600 text-white">
+                    <th class="p-4 text-left">Car</th>
+                    <th class="p-4 text-left">Action</th>
+                    <th class="p-4 text-left">Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rental in rentals %}
+                <tr class="border-b">
+                    <td class="p-4">{{ rental.car.make }} {{ rental.car.model }} [{{ rental.car.registration }}]</td>
+                    <td class="p-4">
+                        <span class="px-3 py-1 rounded-full text-white text-sm
+                            {% if rental.action == 'rent' %}bg-blue-500{% else %}bg-green-500{% endif %}">
+                            {{ rental.action }}
+                        </span>
+                    </td>
+                    <td class="p-4 text-gray-500">{{ rental.timestamp }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p class="text-center text-gray-500">No rental history yet.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -45,6 +45,16 @@ class Car(db.Model):
             "is_rented": self.is_rented
         }
 
+class RentalHistory(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    car_id = db.Column(db.Integer, db.ForeignKey("car.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    action = db.Column(db.String(10), nullable=False)  # "rent" lub "return"
+    timestamp = db.Column(db.DateTime, default=db.func.now())
+
+    car = db.relationship("Car", backref="history")
+    user = db.relationship("User", backref="history")
+
 # Tworzenie bazy danych i przykładowych danych
 with app.app_context():
     db.create_all()
@@ -87,6 +97,8 @@ def rent_car(registration):
         return jsonify({"message": f"Car with registration {registration} is currently rented"}), 400
     else:
         car.is_rented = True
+        history = RentalHistory(car_id=car.id, user_id=current_user.id, action="rent")
+        db.session.add(history)
         db.session.commit()
         return jsonify({"message": f"Car {registration} was successfully rented"}), 200
     
@@ -99,6 +111,8 @@ def return_car(registration):
         return jsonify({"message": f"Car with registration {registration} is not currently rented"}), 400
     else:
         car.is_rented = False
+        history = RentalHistory(car_id=car.id, user_id=current_user.id, action="return")
+        db.session.add(history)
         db.session.commit()
         return jsonify({"message": f"Car {registration} was successfully returned"}), 200
     
@@ -129,6 +143,12 @@ def login():
 def logout():
     logout_user()
     return redirect(url_for("home"))
+
+@app.route("/history")
+@login_required
+def history():
+    rentals = RentalHistory.query.filter_by(user_id=current_user.id).all()
+    return render_template("history.html", rentals=rentals)
 
 if __name__ == "__main__":
     app.run(debug=True)
