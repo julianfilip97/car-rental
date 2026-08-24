@@ -2,9 +2,13 @@ from flask import Flask, jsonify, request, render_template, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "tajny-klucz-zmien-mnie"
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "fallback-key")
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///car_rental.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
